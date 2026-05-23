@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pageTitle">КНДР - Корейская Народно-Демократическая Республика</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        :root {
+            --primary-red: #E4002B; /* Более яркий красный */
+            --primary-blue: #0047AB; /* Более глубокий синий */
+            --primary-white: #FFFFFF;
+            --gold: #FFD700; /* Золотой */
+            --dark-bg: #1A1A2E; /* Темный фон */
+            --light-bg: #F0F2F5; /* Светлый фон */
+            --text-dark: #333333;
+            --text-light: #E0E0E0;
+            --card-bg-light: #FFFFFF;
+            --card-bg-dark: #2C2C4A;
+            --section-alt-light: #F8F9FA; /* Альтернативный светлый фон секции */
+            --section-alt-dark: #222238; /* Альтернативный темный фон секции */
+            --shadow-light: 0 10px 30px rgba(0,0,0,0.08);
+            --shadow-dark: 0 10px 30px rgba(0,0,0,0.25);
+            --transition-speed: 0.4s;
+            --border-radius-lg: 16px;
+            --border-radius-md: 10px;
+            --border-radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Изменен на Inter */
+            line-height: 1.7;
+            color: var(--text-dark);
+            background-color: var(--light-bg);
+            overflow-x: hidden;
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 25px; /* Увеличен отступ */
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 71, 171, 0.95); /* Использован primary-blue */
+            z-index: 1000;
+            padding: 1rem 0; /* Немного уменьшен padding для адаптивности */
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15); /* Более выраженная тень */
+            backdrop-filter: blur(12px); /* Немного усилен blur */
+            transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: small;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 20px; /* Уменьшен зазор */
+            color: var(--primary-white);
+            font-size: 1.7rem; /* Немного уменьшен размер */
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .flag-icon {
+            width: 200px; /* Немного уменьшен размер */
+            height: 70px;
+            border-radius: var(--border-radius-sm); /* Использован радиус */
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+            display: flex; /* Для центрирования изображения */
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-white); /* Фон для SVG */
+        }
+
+        .flag-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Чтобы флаг занимал всю область */
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 0rem; /* Уменьшен зазор */
+            padding-inline-start: 2px;
+        }
+
+        nav a {
+            color: white;
+            padding: 0.6rem 1.2rem;
+            position: relative;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+            white-space: nowrap; /* Не даём переноситься тексту */
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }   
+
+
+       nav a:hover::after {
+            width: 60%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem; /* Уменьшен зазор */
+            align-items: center;
+        }
+
+        .theme-toggle, .music-toggle, .video-sound-toggle {
+            background: rgba(255,255,255,0.18); /* Более выраженный фон */
+            color: var(--primary-white);
+            border: none;
+            width: 40px; /* Немного уменьшен размер */
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-size: 1.2rem; /* Уменьшен размер иконки */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle:hover, .music-toggle:hover, .video-sound-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(15deg) scale(1.1); /* Меньшая анимация */
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .lang-select {
+            border: 1px solid rgba(255,255,255,0.4); /* Более выраженная граница */
+            background-color: rgba(255,255,255,0.18);
+            color: var(--primary-white);
+            border-radius: 30px;
+            padding: 0.5rem 1rem; /* Уменьшен padding */
+            cursor: pointer;
+            font-size: 0.95rem; /* Немного уменьшен размер */
+            transition: all var(--transition-speed) ease;
+            appearance: none; /* Скрыть стрелку по умолчанию */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center; /* Скорректировано положение стрелки */
+            background-size: 16px; /* Уменьшен размер стрелки */
+        }
+
+        .lang-select:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: var(--gold);
+        }
+
+        .lang-select option {
+            background-color: var(--primary-blue);
+            color: var(--primary-white);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none; /* Скрыт по умолчанию на больших экранах */
+            background: none;
+            border: none;
+            color: var(--primary-white);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-toggle.active {
+            transform: rotate(90deg);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--dark-bg), #101020); /* Более темный градиент для fallback */
+            padding-top: 80px; /* Отступ для фиксированного хедера */
+        }
+
+        .hero video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            object-fit: cover;
+            filter: brightness(0.5) grayscale(0.2); /* Затемнение и легкое обесцвечивание видео */
+        }
+        
+        /* Fallback image style */
+        #hero-fallback {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0; /* Под видео */
+        }
+
+        /* Video sound toggle button in hero section */
+        .hero .video-sound-toggle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3; /* Над видео и контентом */
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: white;
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .hero .video-sound-toggle:hover {
+            background: rgba(0,0,0,0.7);
+            transform: scale(1.1);
+        }
+        /* Basic styling for the section */
+.section {
+  padding: 60px 0; /* Add some vertical space */
+  text-align: center; /* Center align text within the section */
+}
+
+/* Styling for the container */
+.container {
+  max-width: 1200px; /* Limit content width */
+  margin: 0 auto; /* Center the container */
+  padding: 0 15px; /* Add some horizontal padding */
+}
+
+/* Section title styling */
+.section-title {
+  font-size: 2.5em; /* Larger font size for the title */
+  margin-bottom: 20px; /* Space below the title */
+  color: #333; /* Darker color for the title */
+}
+
+/* Section description styling */
+.section-description {
+  font-size: 1.1em;
+  color: #666;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+/* Gallery layout for iframes (example for a responsive grid) */
+.virtual-tour-gallery {
+  display: grid; /* Use CSS Grid for layout */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
+  gap: 20px; /* Space between iframes */
+  justify-content: center; /* Center items if they don't fill the row */
+}
+
+.virtual-tour-gallery iframe {
+  width: 100%; /* Make iframes fill their grid column */
+  max-width: 600px; /* Limit individual iframe width */
+  height: 400px; /* Adjust height as needed */
+  border-radius: 8px; /* Slightly rounded corners for iframes */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
+
+/* Basic responsive adjustments */
+@media (max-width: 768px) {
+  .section-title {
+    font-size: 2em;
+  }
+  .section-description {
+    font-size: 1em;
+  }
+  .virtual-tour-gallery iframe {
+    height: 300px; /* Adjust height for smaller screens */
+  }
+}
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            color: #fff;
+            max-width: 850px; /* Уменьшенная ширина */
+            margin: 0 auto;
+            padding: 3rem 2rem; /* Уменьшен padding */
+            border-radius: var(--border-radius-lg); /* Использован радиус */
+            animation: fadeIn 1.5s ease-out;
+            background: rgba(0, 0, 0, 0.13); /* Более темный фон */
+            backdrop-filter: blur(9px); /* Усилен blur */
+            border: 1px solid rgba(255, 215, 0, 0.4); /* Более выраженная граница */
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3); /* Более сильная тень */
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem; /* Уменьшен размер шрифта */
+            margin-bottom: 1.5rem;
+            color: var(--gold);
+            text-shadow: 0 5px 25px rgba(0,0,0,0.6), 0 0 40px rgba(255, 215, 0, 0.8); /* Более сильная тень */
+            letter-spacing: 1px; /* Уменьшен интервал между буквами */
+            animation: slideInUp 1s ease-out;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.8rem; /* Уменьшен размер шрифта */
+            color: #fffaf0;
+            text-shadow: 0 3px 12px rgba(0,0,0,0.6);
+            margin-bottom: 3rem;
+            animation: slideInUp 1s ease-out 0.3s both;
+            font-weight: 300;
+            max-width: 750px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.2rem; /* Уменьшен зазор */
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: slideInUp 1s ease-out 0.6s both;
+        }
+
+        .btn {
+            background: var(--gold);
+            color: var(--dark-bg);
+            padding: 1rem 2rem; /* Уменьшен padding */
+            text-decoration: none;
+            font-weight: 700; /* Более жирный шрифт */
+            border-radius: 50px;
+            transition: all var(--transition-speed) ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1.05rem; /* Немного уменьшен размер шрифта */
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25); /* Более выраженная тень */
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Уменьшен зазор */
+            transform: translateZ(0); /* Для плавности анимации */
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); /* Более выраженный градиент */
+            transition: 0.6s; /* Более медленная анимация */
+        }
+
+        .btn:hover {
+            background: #FFC400; /* Более яркий золотой при наведении */
+            transform: translateY(-5px) scale(1.04); /* Меньший эффект подъема и масштабирования */
+            box-shadow: 0 9px 22px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-white);
+            border: 2px solid var(--primary-white);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15); /* Более выраженный фон */
+            color: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 100px;
+        }
+
+        .section {
+            padding: 5rem 0; /* Уменьшен padding */
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .section:nth-child(even) {
+            background: var(--section-alt-light);
+        }
+
+        body.dark-mode .section:nth-child(even) {
+            background: var(--section-alt-dark);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem; /* Уменьшен размер шрифта */
+            margin-bottom: 4rem; /* Уменьшен margin */
+            color: var(--primary-blue);
+            position: relative;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .section-title {
+            color: var(--gold);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -18px; /* Смещен ниже */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px; /* Уменьшена ширина */
+            height: 4px; /* Уменьшена толщина */
+            background: linear-gradient(90deg, var(--primary-red), var(--gold));
+            border-radius: 3px;
+        }
+
+        /* Interactive Map */
+        .map-container {
+            position: relative;
+            height: 400px; /* Уменьшена высота */
+            width: 200px;
+            background: var(--card-bg-light);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-light);
+            border: 10px solid rgba(0, 71, 171, 0.15); /* Использован primary-blue */
+            transition: all var(--transition-speed) ease;
+        }
+
+        body.dark-mode .map-container {
+            background: var(--card-bg-dark);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            box-shadow: var(--shadow-dark);
+        }
+
+        #map {
+            width: 80%; /* Or adjust as needed */
+            height: 100%;
+            border-radius: var(--border-radius-lg);
+            margin: 0 auto; /* This will center the map horizontally */
+        }
+
+        /* Leader Section */
+        .leader-section {
+            background: linear-gradient(135deg, var(--primary-blue), #002B61); /* Более глубокий градиент */
+            padding: 5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leader-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/></svg>'); /* Более выраженная сетка */
+            opacity: 0.4;
+        }
+
+        .leader-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 4rem; /* Уменьшен зазор */
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .leader-portrait {
+            text-align: center;
+            perspective: 1000px; /* Уменьшена перспектива */
+        }
+
+        .leader-portrait img {
+            width: 100%;
+            max-width: 300px; /* Уменьшен размер изображения */
+            height: auto;
+            border-radius: var(--border-radius-md);
+            border: 5px solid var(--gold); /* Меньшая толщина рамки */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); /* Меньшая тень */
+            transform: rotateY(-5deg); /* Уменьшен наклон */
+            transition: all var(--transition-speed) ease;
+        }
+
+        .leader-portrait:hover img {
+            transform: rotateY(5deg) scale(1.01); /* Уменьшен эффект */
+            box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+        }
+
+        .leader-info h3 {
+            font-size: 2.5rem; /* Уменьшен размер шрифта */
+            margin-bottom: 1.5rem;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .leader-info p {
+            font-size: 1.2rem; /* Уменьшен размер шрифта */
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+        }
+
+        .family-tree {
+            display: flex;
+            justify-content: space-around;
+            margin: 3rem 0; /* Уменьшен margin */
+            flex-wrap: wrap;
+            gap: 1.5rem; /* Уменьшен зазор */
+        }
+
+        .family-member {
+            text-align: center;
+            padding: 1.5rem; /* Уменьшен padding */
+            background: rgba(255,255,255,0.15); /* Более выраженный фон */
+            border-radius: var(--border-radius-md);
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            width: 180px; /* Уменьшена ширина */
+            backdrop-filter: blur(7px); /* Уменьшен blur */
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .family-member:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-10px) scale(1.05); /* Меньший эффект */
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        }
+
+        .family-member img {
+            width: 100px; /* Уменьшен размер изображения */
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            border: 3px solid var(--gold); /* Меньшая толщина рамки */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .family-member h4 {
+            font-size: 1.2rem; /* Уменьшен размер шрифта */
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .family-member p {
+            font-size: 0.95rem; /* Уменьшен размер шрифта */
+            opacity: 0.95;
+        }
+
+        /* Ask Leader Section Styles */
+        .ask-leader-container {
+            background: var(--card-bg-light);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-light);
+            padding: 2.5rem;
+            margin-top: 4rem;
+            text-align: center;
+            transition: all var(--transition-speed) ease;
+            color: var(--text-dark); /* Ensure dark text in light mode */
+        }
+
+        body.dark-mode .ask-leader-container {
+            background: var(--card-bg-dark);
+            box-shadow: var(--shadow-dark);
+            color: var(--text-light);
+        }
+
+        .ask-leader-container .section-title {
+            color: var(--primary-blue);
+            margin-bottom: 2rem;
+            font-size: 2.2rem; /* Adjusted for this sub-section */
+        }
+        body.dark-mode .ask-leader-container .section-title {
+            color: var(--gold);
+        }
+
+        .ask-leader-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        #leader-question {
+            width: 100%;
+            max-width: 600px;
+            padding: 0.9rem 1.2rem;
+            border-radius: var(--border-radius-md);
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            transition: all var(--transition-speed) ease;
+            resize: vertical;
+        }
+
+        body.dark-mode #leader-question {
+            background-color: #3A3A5A;
+            border-color: #555;
+            color: var(--text-light);
+        }
+
+        #leader-question:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 71, 171, 0.2);
+        }
+        body.dark-mode #leader-question:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+        }
+
+        #ask-leader-btn {
+            padding: 0.9rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: var(--primary-red);
+            color: var(--primary-white);
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 4px 10px rgba(228, 0, 43, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #ask-leader-btn:hover {
+            background: #C40025;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(228, 0, 43, 0.4);
+        }
+
+        #leader-response-loading {
+            margin-top: 15px;
+            color: var(--primary-blue);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        body.dark-mode #leader-response-loading {
+            color: var(--gold);
+        }
+
+        .leader-response-box {
+            margin-top: 15px;
+            padding: 1.2rem;
+            background-color: var(--section-alt-light);
+            border-radius: var(--border-radius-md);
+            border: 1px solid rgba(0, 71, 171, 0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: left;
+            max-width: 600px;
+            width: 100%;
+            color: var(--text-dark); /* Ensure dark text in light mode */
+        }
+        body.dark-mode .leader-response-box {
+            background-color: var(--section-alt-dark);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            color: var(--text-light);
+        }
+
+        /* Symbols Section */
+        .symbols-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Уменьшен min-width */
+            gap: 2.5rem; /* Уменьшен зазор */
+            margin: 3rem 0;
+        }
+
+        .symbol-card {
+            background: var(--card-bg-light);
+            padding: 2.5rem; /* Уменьшен padding */
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transition: all var(--transition-speed) ease;
+            border: 1px solid rgba(228, 0, 43, 0.1); /* Использован primary-red */
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-dark); /* Обеспечиваем темный текст в светлом режиме */
+        }
+
+        body.dark-mode .symbol-card {
+            background: var(--card-bg-dark);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            box-shadow: var(--shadow-dark);
+        }
+
+        .symbol-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px; /* Меньшая толщина линии */
+            background: linear-gradient(90deg, var(--primary-red), var(--gold));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--transition-speed) ease-out;
+        }
+
+        .symbol-card:hover {
+            transform: translateY(-15px); /* Меньший эффект подъема */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .symbol-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .symbol-icon {
+            font-size: 4rem; /* Уменьшен размер иконки */
+            margin-bottom: 1.5rem;
+            color: var(--primary-red);
+            transition: all var(--transition-speed) ease;
+        }
+
+        body.dark-mode .symbol-icon {
+            color: var(--gold);
+        }
+
+        .symbol-card:hover .symbol-icon {
+            transform: scale(1.2) rotate(5deg); /* Меньший эффект */
+            color: var(--primary-blue);
+        }
+
+        body.dark-mode .symbol-card:hover .symbol-icon {
+            color: #FFC400;
+        }
+
+        .symbol-card h3 {
+            font-size: 1.8rem; /* Уменьшен размер шрифта */
+            margin-bottom: 1.2rem;
+            color: var(--primary-blue);
+            transition: all var(--transition-speed) ease;
+            font-weight: 600;
+        }
+
+        body.dark-mode .symbol-card h3 {
+            color: var(--gold);
+        }
+
+        .symbol-card:hover h3 {
+            color: var(--primary-red);
+        }
+
+        body.dark-mode .symbol-card:hover h3 {
+            color: #FFC400;
+        }
+
+        .symbol-card p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            flex-grow: 1; /* Для равномерного распределения высоты */
+        }
+
+        .flag-preview, .emblem-preview, .party-flag-preview, .commander-flag-preview {
+            width: 130px; /* Уменьшен размер */
+            height: auto;
+            margin: 1.2rem auto 0;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            background-color: var(--primary-white); /* Фон для SVG/PNG */
+            padding: 8px; /* Небольшой padding для изображений */
+        }
+        body.dark-mode .flag-preview, body.dark-mode .emblem-preview, body.dark-mode .party-flag-preview, body.dark-mode .commander-flag-preview {
+            background-color: var(--dark-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .flag-preview img, .emblem-preview img, .party-flag-preview img, .commander-flag-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Чтобы изображение полностью помещалось */
+        }
+
+
+        .anthem-player {
+            margin: 1.5rem 0;
+        }
+
+        .anthem-player button {
+            background: var(--primary-red);
+            color: var(--primary-white);
+            border: none;
+            padding: 0.9rem 1.8rem; /* Уменьшен padding */
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 4px 10px rgba(228, 0, 43, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto;
+            font-weight: 600;
+        }
+
+        .anthem-player button:hover {
+            background: #C40025; /* Более темный красный при наведении */
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(228, 0, 43, 0.4);
+        }
+
+        .anthem-text {
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+            font-style: italic;
+            opacity: 0.85;
+            border-left: 3px solid var(--gold); /* Меньшая толщина линии */
+            padding-left: 1rem;
+        }
+
+        /* News Section */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); /* Уменьшен min-width */
+            gap: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .news-card {
+            background: var(--card-bg-light);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-light);
+            transition: all var(--transition-speed) ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-dark); /* Обеспечиваем темный текст в светлом режиме */
+        }
+
+        body.dark-mode .news-card {
+            background: var(--card-bg-dark);
+            color: var(--text-light);
+            box-shadow: var(--shadow-dark);
+        }
+
+        .news-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .news-card img {
+            width: 100%;
+            height: 250px; /* Уменьшена высота изображения */
+            object-fit: cover;
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .news-card:hover img {
+            transform: scale(1.06); /* Меньший эффект масштабирования */
+        }
+
+        .news-content {
+            padding: 2rem; /* Уменьшен padding */
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-date {
+            color: var(--primary-red);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .news-card h3 {
+            margin-bottom: 1.2rem;
+            color: var(--primary-blue);
+            font-size: 1.6rem; /* Уменьшен размер шрифта */
+            transition: all var(--transition-speed) ease;
+            font-weight: 600;
+        }
+
+        body.dark-mode .news-card h3 {
+            color: var(--gold);
+        }
+
+        .news-card:hover h3 {
+            color: var(--primary-red);
+        }
+
+        body.dark-mode .news-card:hover h3 {
+            color: #FFC400;
+        }
+
+        .news-card p {
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            font-size: 1rem;
+            flex-grow: 1;
+        }
+
+        .read-more {
+            display: inline-block;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all var(--transition-speed) ease;
+            position: relative;
+            padding-bottom: 3px; /* Уменьшен padding */
+            font-size: 1rem;
+            align-self: flex-start; /* Выравнивание кнопки */
+        }
+
+        .read-more::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px; /* Уменьшена толщина линии */
+            background: var(--primary-blue);
+            transition: width var(--transition-speed) ease;
+        }
+
+        .read-more:hover {
+            color: var(--primary-red);
+        }
+
+        .read-more:hover::after {
+            width: 100%;
+            background: var(--primary-red);
+        }
+
+        body.dark-mode .read-more {
+            color: var(--gold);
+        }
+
+        body.dark-mode .read-more:hover {
+            color: #FFC400;
+        }
+
+        body.dark-mode .read-more::after {
+            background: var(--gold);
+        }
+
+        body.dark-mode .read-more:hover::after {
+            background: #FFC400;
+        }
+
+        /* Life Section */
+        .life-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin: 3rem 0;
+        }
+        
+        .gallery-item {
+            position: relative;
+            height: 350px; /* Уменьшена высота */
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        body.dark-mode .gallery-item {
+            box-shadow: var(--shadow-dark);
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03); /* Меньший эффект масштабирования */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1); /* Меньший эффект масштабирования */
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9)); /* Меньший градиент */
+            color: var(--primary-white);
+            padding: 2.5rem 1.8rem 1.8rem; /* Уменьшен padding */
+            transform: translateY(100%);
+            transition: transform var(--transition-speed) ease, opacity var(--transition-speed) ease;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .gallery-overlay h3 {
+            font-size: 1.8rem; /* Уменьшен размер шрифта */
+            margin-bottom: 1rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .gallery-overlay p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        /* Virtual Tour */
+        .tour-container {
+            height: 550px; /* Уменьшена высота */
+            background: linear-gradient(135deg, #001A33, #000D1A);
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3); /* Меньшая тень */
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .tour-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/></svg>');
+            opacity: 0.5;
+        }
+
+        #tour-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .tour-placeholder {
+            text-align: center;
+            color: var(--primary-white);
+            z-index: 2;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2.5rem; /* Уменьшен padding */
+            background: rgba(0, 13, 26, 0.8); /* Более темный фон */
+            backdrop-filter: blur(7px); /* Уменьшен blur */
+        }
+
+        .tour-placeholder h3 {
+            font-size: 2.5rem; /* Уменьшен размер шрифта */
+            margin-bottom: 1.5rem;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .tour-placeholder p {
+            font-size: 1.3rem; /* Уменьшен размер шрифта */
+            max-width: 650px;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary-blue), #002B61);
+            color: var(--primary-white);
+            padding: 4rem 0 2rem; /* Уменьшен padding */
+            text-align: center;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Уменьшен min-width */
+            gap: 3rem; /* Уменьшен зазор */
+            margin-bottom: 3rem;
+            text-align: left;
+        }
+
+        .footer-section h3 {
+            color: var(--gold);
+            margin-bottom: 1.8rem; /* Уменьшен margin */
+            font-size: 1.8rem; /* Уменьшен размер шрифта */
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            padding-bottom: 15px; /* Уменьшен padding */
+            font-weight: 700;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px; /* Уменьшена ширина */
+            height: 3px; /* Уменьшена толщина */
+            background: var(--gold);
+            border-radius: 2px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 1rem; /* Уменьшен margin */
+        }
+
+        .footer-section a {
+            color: var(--primary-white);
+            text-decoration: none;
+            transition: all var(--transition-speed) ease;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Уменьшен зазор */
+            opacity: 0.9;
+        }
+        .logo-text {
+            font-size: 13px;
+        }
+        .footer-section a i {
+            color: var(--gold);
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--gold);
+            transform: translateX(6px); /* Меньший эффект сдвига */
+            opacity: 1;
+        }
+
+        .footer-section a:hover i {
+            transform: rotate(15deg); /* Меньший эффект вращения */
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.2); /* Меньшая выраженность границы */
+            padding-top: 2.5rem; /* Уменьшен padding */
+        }
+
+        .footer-bottom p {
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .footer-motto {
+            font-style: italic;
+            opacity: 0.85;
+            max-width: 650px;
+            margin: 1rem auto 0;
+            line-height: 1.6;
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px); /* Уменьшен сдвиг */
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); } /* Уменьшен сдвиг */
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px); /* Уменьшен сдвиг */
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); /* Более плавная анимация */
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 992px) {
+            .header-content {
+                justify-content: space-between; /* Keep space-between */
+                align-items: center;
+                padding: 0 15px; /* Add horizontal padding */
+            }
+
+            nav {
+                position: fixed;
+                top: 0;
+                left: -100%; /* Initially off-screen */
+                width: 100%;
+                height: 100vh;
+                background: rgba(0, 71, 171, 0.98); /* Full overlay background */
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: left 0.4s ease-in-out;
+                z-index: 999; /* Below header, above content */
+            }
+
+            nav.active {
+                left: 0; /* Slide in */
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 1.5rem; /* Larger gap for mobile menu items */
+                text-align: center;
+                width: 100%;
+            }
+
+            nav a {
+                font-size: 1.5rem; /* Larger font for mobile menu */
+                padding: 1rem 0;
+                width: 80%; /* Make links wider */
+                margin: 0 auto;
+                background: rgba(255,255,255,0.1);
+                border-radius: 10px;
+            }
+
+            nav a:hover {
+                background: rgba(255,255,255,0.25);
+                transform: translateY(-2px);
+            }
+
+            .controls {
+                order: 1; /* Move controls to the left of menu toggle */
+                margin-right: 1rem;
+            }
+
+            .menu-toggle {
+                display: block; /* Show hamburger on mobile */
+                order: 2; /* Place after controls */
+            }
+
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.5rem;
+            }
+            
+            .leader-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2.5rem;
+            }
+            
+            .leader-portrait {
+                margin: 0 auto;
+            }
+            
+            .family-tree {
+                justify-content: center;
+                gap: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+            .map-container {
+                height: 450px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 0.8rem 0;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .controls {
+                gap: 0.6rem;
+            }
+            .theme-toggle, .music-toggle, .video-sound-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .lang-select {
+                padding: 0.3rem 0.7rem;
+                font-size: 0.85rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.8rem;
+            }
+            
+            .symbols-grid, .news-grid, .life-gallery, .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .map-container {
+                height: 400px;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+                margin-bottom: 3rem;
+            }
+            .section-title::after {
+                width: 100px;
+                height: 3px;
+                bottom: -12px;
+            }
+            .symbol-card, .news-card, .gallery-item {
+                padding: 1.8rem;
+            }
+            .tour-container {
+                height: 450px;
+            }
+            .tour-placeholder h3 {
+                font-size: 2rem;
+            }
+            .tour-placeholder p {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+            .logo {
+                font-size: 1.3rem;
+                gap: 8px;
+            }
+            .flag-icon {
+                width: 40px;
+                height: 25px;
+            }
+            .controls {
+                gap: 0.5rem;
+            }
+            .theme-toggle, .music-toggle, .video-sound-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+            .lang-select {
+                padding: 0.2rem 0.6rem;
+                font-size: 0.8rem;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+                margin-bottom: 1rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .btn {
+                padding: 0.8rem 1.6rem;
+                font-size: 0.9rem;
+            }
+            
+            .section {
+                padding: 3rem 0;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+                margin-bottom: 2.5rem;
+            }
+            .section-title::after {
+                width: 80px;
+                height: 3px;
+                bottom: -10px;
+            }
+
+            .leader-info h3 {
+                font-size: 1.8rem;
+            }
+            .leader-info p {
+                font-size: 1rem;
+            }
+            .family-member {
+                width: 140px;
+                padding: 0.8rem;
+            }
+            .family-member img {
+                width: 70px;
+                height: 90px;
+            }
+            .family-member h4 {
+                font-size: 1rem;
+            }
+            .family-member p {
+                font-size: 0.75rem;
+            }
+
+            .symbol-card h3 {
+                font-size: 1.4rem;
+            }
+            .symbol-card p {
+                font-size: 0.9rem;
+            }
+            .news-card h3 {
+                font-size: 1.2rem;
+            }
+            .news-card p {
+                font-size: 0.85rem;
+            }
+            .gallery-overlay h3 {
+                font-size: 1.4rem;
+            }
+            .gallery-overlay p {
+                font-size: 0.9rem;
+            }
+
+            .tour-placeholder h3 {
+                font-size: 1.6rem;
+            }
+            .tour-placeholder p {
+                font-size: 0.9rem;
+            }
+
+            .footer-section h3 {
+                font-size: 1.4rem;
+            }
+            .footer-section ul li {
+                font-size: 0.9rem;
+            }
+            .footer-bottom p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="loading">
+        <div class="container">
+            <div class="header-content">
+                <a href="#home" class="logo">
+                    <div class="flag-icon">
+                        <img src="assets/images/Flag_of_North_Korea.svg.png" alt="Флаг КНДР">
+                    </div>
+                    <div class="logo-text" data-i18n="countryName">
+                        Корейская Народно-Демократическая Республика
+                    </div>
+                </a>
+
+                <nav id="main-nav">
+                    <ul>
+                        <li><a href="#home" data-i18n="navHome" class="active">Главная</a></li>
+                        <li><a href="#map" data-i18n="navMap">Карта</a></li>
+                        <li><a href="#leader" data-i18n="navLeader">Лидер</a></li>
+                        <li><a href="#symbols" data-i18n="navSymbols">Символы</a></li>
+                   <!-- <li><a href="#news" data-i18n="navNews">Новости</a></li> -->
+                        <li><a href="#life" data-i18n="navLife">Жизнь</a></li>
+                        <li><a href="#tour" data-i18n="navTour">Виртуальный тур</a></li>
+                    </ul>
+                </nav>
+
+                <div class="controls">
+                    <button class="control-btn theme-toggle" aria-label="Переключить тему" title="Переключить тему">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="control-btn music-toggle" aria-label="Включить/выключить музыку" title="Музыка">
+                        <i class="fas fa-music"></i>
+                    </button>
+                    <select class="lang-select" aria-label="Выбрать язык">
+                        <option value="ru">🇷🇺 RU</option>
+                        <option value="ko">🇰🇵 KO</option>
+                        <option value="en">🇺🇸 EN</option>
+                    </select>
+                </div>
+
+                <button class="menu-toggle" aria-label="Открыть/закрыть меню">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <video autoplay loop muted playsinline id="hero-video">
+            <source src="assets/video/hero-korea.mp4" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+
+        <!-- Fallback image (скрыта по умолчанию) -->
+        <img src="https://placehold.co/1920x1080/1A1A2E/FFFFFF?text=КНДР" 
+             alt="Фоновое изображение КНДР" 
+             id="hero-fallback" 
+             style="display: none;">
+
+        <!-- Кнопка управления звуком -->
+        <button class="video-sound-toggle" aria-label="Включить/выключить звук видео">
+            <i class="fas fa-volume-mute"></i>
+        </button>
+
+        <div class="hero-content">
+            <h1 data-i18n="heroTitle">Корейская Народно-Демократическая Республика</h1>
+            <p data-i18n="heroSubtitle">Земля утренней свежести и великих достижений</p>
+            <div class="hero-buttons">
+                <a href="#map" class="btn" data-i18n="exploreCountry" data-original-text="Исследовать страну"><i class="fas fa-map"></i> Исследовать страну</a>
+                <a href="#leader" class="btn btn-secondary" data-i18n="learnAboutLeader" data-original-text="Узнать о лидере"><i class="fas fa-user"></i> Узнать о лидере</a>
+                <a href="#tour" class="btn btn-secondary" data-i18n="virtualTour" data-original-text="Виртуальный тур"><i class="fas fa-vr-cardboard"></i> Виртуальный тур</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Interactive Map Section -->
+        <h2 class="section-title reveal" data-i18n="mapTitle">Интерактивная карта КНДР</h2>
+        <section id="map" class="section">
+            <div class="container">
+                <div class="map-container reveal">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leader Section -->
+        <section id="leader" class="section leader-section">
+            <div class="container">
+                <h2 class="section-title reveal" data-i18n="leaderTitle">Великий лидер</h2>
+                <div class="leader-content reveal">
+                    <div class="leader-portrait">
+                        <img src="/assets/images/kimJongUn.png" alt="Ким Чен Ын">
+                    </div>
+                    <div class="leader-info">
+                        <h3 data-i18n="kimJongUnTitle">Ким Чен Ын</h3>
+                        <p data-i18n="kimJongUnDesc">Высший руководитель КНДР, руководитель партии, армии и народа. Продолжает великое дело своих предшественников по строительству могущественного социалистического государства.</p>
+                        
+                        <div class="family-tree">
+                            <div class="family-member">
+                                <img src="/assets/images/Kim_Il_Sung_Portrait-3.jpg" alt="Ким Ир Сен">
+                                <h4 data-i18n="kimIlSung">Ким Ир Сен</h4>
+                                <p><span data-i18n="kimIlSungRole">Великий лидер</span><br>1912-1994</p>
+                            </div>
+                            <div class="family-member">
+                                <img src="/assets/images/Kim_Jong_il_Portrait-2.jpg" alt="Ким Чен Ир">
+                                <h4 data-i18n="kimJongIl">Ким Чен Ир</h4>
+                                <p><span data-i18n="kimJongIlRole">Дорогой руководитель</span><br>1942-2011</p>
+                            </div>
+                            <div class="family-member">
+                                <img src="/assets/images/kimJongUn.png" alt="Ким Чен Ын">
+                                <h4 data-i18n="kimJongUnTitle">Ким Чен Ын</h4>
+                                <p><span data-i18n="kimJongUnCurrentRole">Маршал Республики</span><br>1984-настоящее время</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- National Symbols Section -->
+        <section id="symbols" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-i18n="symbolsTitle">Национальные символы</h2>
+                <div class="symbols-grid">
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fas fa-flag"></i></div>
+                        <h3 data-i18n="flagTitle">Государственный флаг</h3>
+                        <p data-i18n="flagDesc">Красный цвет символизирует революционные традиции, белый - чистоту идеалов, синий - стремление к миру.</p>
+                        <div class="flag-preview">
+                            <img src="/assets/images/Flag_of_North_Korea.svg.png" alt="Флаг КНДР">
+                        </div>
+                    </div>
+                    
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fas fa-music"></i></div>
+                        <h3 data-i18n="anthemTitle">Государственный гимн</h3>
+                        <p data-i18n="anthemDesc">«Эгукка» - песня о любви к Родине, выражающая непоколебимую волю корейского народа.</p>
+                        <div class="anthem-player">
+                            <button class="anthem-play-btn" data-i18n="anthemPlay" data-original-text="Прослушать гимн"><i class="fas fa-play"></i> Прослушать гимн</button>
+                        </div>
+                        <div class="anthem-text" data-i18n="anthemText">
+                            "Утренняя свежесть над родными горами..."
+                        </div>
+                    </div>
+                    
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fas fa-certificate"></i></div>
+                        <h3 data-i18n="emblemTitle">Государственный герб</h3>
+                        <p data-i18n="emblemDesc">Гидроэлектростанция символизирует индустриальную мощь, колосья - сельскохозяйственное богатство.</p>
+                        <div class="emblem-preview">
+                            <img src="/assets/images/Emblem_of_North_Korea.svg.png" alt="Герб КНДР">
+                        </div>
+                    </div>
+                    
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fas fa-star"></i></div>
+                        <h3 data-i18n="jucheTitle">Идеологические принципы</h3>
+                        <p data-i18n="jucheDesc">Чучхе - идеология самостоятельности, независимости и опоры на собственные силы.</p>
+                        <div style="margin: 1.5rem 0; font-weight: bold; color: var(--primary-red); font-size: 1.2rem; font-style: italic;" data-i18n="jucheQuote">
+                            "Человек - хозяин всего и решает все"
+                        </div>
+                    </div>
+
+                    <!-- New Symbol Card: Workers' Party Flag -->
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fab fa-font-awesome-flag"></i></div> <!-- Используем похожую иконку -->
+                        <h3 data-i18n="partyFlagTitle">Флаг Трудовой партии</h3>
+                        <p data-i18n="partyFlagDesc">Символ руководящей роли Трудовой партии Кореи в строительстве социализма.</p>
+                        <div class="party-flag-preview">
+                            <img src="/assets/images/Flag_of_the_Workers'_Party_of_Korea.svg.png" alt="Флаг Трудовой партии">
+                        </div>
+                    </div>
+
+                    <!-- New Symbol Card: Supreme Commander's Standard -->
+                    <div class="symbol-card reveal">
+                        <div class="symbol-icon"><i class="fas fa-chess-rook"></i></div> <!-- Используем похожую иконку -->
+                        <h3 data-i18n="commanderStandardTitle">Штандарт Верховного Главнокомандующего</h3>
+                        <p data-i18n="commanderStandardDesc">Символизирует единство армии и народа под руководством Верховного Главнокомандующего.</p>
+                        <div class="commander-flag-preview">
+                            <img src="/assets/images/Standard_of_the_Supreme_Commander_of_the_Korean_People's_Army.svg.png" alt="Штандарт Верховного Главнокомандующего">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Section 
+        <section id="news" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-i18n="newsTitle">Новости КНДР</h2>
+                <div class="news-grid">
+                    <div class="news-card reveal">
+                        <img src="https://placehold.co/800x450/0047AB/FFFFFF?text=Экономика" alt="Экономика">
+                        <div class="news-content">
+                            <div class="news-date"><i class="fas fa-calendar-alt"></i> <span data-i18n="newsDate">15 июля 2025</span></div>
+                            <h3 data-i18n="newsEconomyTitle">Новые достижения в экономическом развитии</h3>
+                            <p data-i18n="newsEconomyDesc">Успешное выполнение планов по развитию промышленности и сельского хозяйства. Рост производства на 15% за текущий год.</p>
+                            <a href="#" class="read-more" data-i18n="readMore" data-original-text="Читать далее"><i class="fas fa-arrow-right"></i> Читать далее</a>
+                        </div>
+                    </div>
+                    
+                    <div class="news-card reveal">
+                        <img src="https://placehold.co/800x450/E4002B/FFFFFF?text=Космос" alt="Космос">
+                        <div class="news-content">
+                            <div class="news-date"><i class="fas fa-calendar-alt"></i> <span data-i18n="newsDate">12 июля 2025</span></div>
+                            <h3 data-i18n="newsSpaceTitle">Прорыв в области космических технологий</h3>
+                            <p data-i18n="newsSpaceDesc">Успешный запуск нового спутника для мониторинга сельскохозяйственных угодий и прогнозирования погоды.</p>
+                            <a href="#" class="read-more" data-i18n="readMore" data-original-text="Читать далее"><i class="fas fa-arrow-right"></i> Читать далее</a>
+                        </div>
+                    </div>
+                    
+                    <div class="news-card reveal">
+                        <img src="https://placehold.co/800x450/FFD700/333333?text=Искусство" alt="Искусство">
+                        <div class="news-content">
+                            <div class="news-date"><i class="fas fa-calendar-alt"></i> <span data-i18n="newsDate">10 июля 2025</span></div>
+                            <h3 data-i18n="newsArtTitle">Фестиваль национального искусства</h3>
+                            <p data-i18n="newsArtDesc">Грандиозное культурное мероприятие, демонстрирующее богатство корейских традиций и современных достижений в искусстве.</p>
+                            <a href="#" class="read-more" data-i18n="readMore" data-original-text="Читать далее"><i class="fas fa-arrow-right"></i> Читать далее</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section> -->
+
+        <!-- Life in DPRK Section -->
+        <section id="life" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-i18n="lifeTitle">Жизнь в КНДР</h2>
+                <div class="life-gallery">
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/education.jpg" alt="Образование">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="eduTitle">Образование</h3>
+                            <p data-i18n="eduDesc">Всеобщее бесплатное образование от детского сада до университета. Высокий уровень грамотности населения.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/hospital.jpeg" alt="Здравоохранение">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="healthTitle">Здравоохранение</h3>
+                            <p data-i18n="healthDesc">Бесплатная медицинская помощь для всех граждан. Развитая система профилактики и лечения заболеваний.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/fermers.jpg" alt="Сельское хозяйство">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="agriTitle">Сельское хозяйство</h3>
+                            <p data-i18n="agriDesc">Современные методы ведения сельского хозяйства. Коллективные фермы обеспечивают продовольственную безопасность.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/cultura.jpg" alt="Искусство">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="cultureTitle">Искусство и культура</h3>
+                            <p data-i18n="cultureDesc">Богатые традиции национального искусства. Театры, музеи, концертные залы доступны для всех граждан.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/fabrics.jpg" alt="Промышленность">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="industryTitle">Промышленность</h3>
+                            <p data-i18n="industryDesc">Развитая тяжелая и легкая промышленность. Собственное производство машин, оборудования и товаров народного потребления.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item reveal">
+                        <img src="assets/images/sport.jpg" alt="Спорт">
+                        <div class="gallery-overlay">
+                            <h3 data-i18n="sportTitle">Спорт и физкультура</h3>
+                            <p data-i18n="sportDesc">Массовое развитие спорта. Современные спортивные сооружения и высокие достижения на международных соревнованиях.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Virtual Tour Section -->
+            <section id="tour" class="section">
+    <div class="container">
+        <h2 class="section-title reveal" data-i18n="tourTitle">Виртуальный тур</h2>
+        
+            </div>
+        </div>
+    </div>
+    <iframe src="https://www.google.com/maps/embed?pb=!4v1752860949556!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ0V5WktxcXdF!2m2!1d39.02308269039324!2d125.7504578369136!3f264.52082731840954!4f5.8285565115599525!5f0.7820865974627469" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> 
+    <iframe src="https://www.google.com/maps/embed?pb=!4v1752861030959!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJQzRodDZUREE.!2m2!1d39.00039292407963!2d125.7518615720288!3f40!4f0!5f0.7820865974627469" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> 
+    <iframe src="https://www.google.com/maps/embed?pb=!4v1752861049728!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDQ0cmVLQlE.!2m2!1d39.00980342175652!2d125.750485408735!3f180!4f0!5f0.7820865974627469" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 data-i18n="footerAbout">О стране</h3>
+                    <ul>
+                        <li><a href="#" data-i18n="footerHistory"><i class="fas fa-landmark"></i> История</a></li>
+                        <li><a href="#" data-i18n="footerGeography"><i class="fas fa-mountain"></i> География</a></li>
+                        <li><a href="#" data-i18n="footerCulture"><i class="fas fa-theater-masks"></i> Культура</a></li>
+                        <li><a href="#" data-i18n="footerEconomy"><i class="fas fa-chart-line"></i> Экономика</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 data-i18n="footerState">Государство</h3>
+                    <ul>
+                        <li><a href="#" data-i18n="footerGovernment"><i class="fas fa-university"></i> Правительство</a></li>
+                        <li><a href="#" data-i18n="footerLaw"><i class="fas fa-gavel"></i> Законодательство</a></li>
+                        <li><a href="#" data-i18n="footerDefense"><i class="fas fa-shield-alt"></i> Оборона</a></li>
+                        <li><a href="#" data-i18n="footerDiplomacy"><i class="fas fa-handshake"></i> Дипломатия</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 data-i18n="footerSociety">Общество</h3>
+                    <ul>
+                        <li><a href="#" data-i18n="footerEducation"><i class="fas fa-graduation-cap"></i> Образование</a></li>
+                        <li><a href="#" data-i18n="footerHealthcare"><i class="fas fa-heartbeat"></i> Здравоохранение</a></li>
+                        <li><a href="#" data-i18n="footerScience"><i class="fas fa-flask"></i> Наука</a></li>
+                        <li><a href="#" data-i18n="footerArt"><i class="fas fa-paint-brush"></i> Искусство</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 data-i18n="footerContacts">Контакты</h3>
+                    <ul>
+                        <li><a href="#" data-i18n="footerEmbassies"><i class="fas fa-flag"></i> Посольства</a></li>
+                        <li><a href="#" data-i18n="footerMedia"><i class="fas fa-newspaper"></i> СМИ</a></li>
+                        <li><a href="#" data-i18n="footerTourism"><i class="fas fa-plane"></i> Туризм</a></li>
+                        <li><a href="#" data-i18n="footerTrade"><i class="fas fa-handshake"></i> Торговля</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-i18n="footerCopyright">&copy; 2025 Корейская Народно-Демократическая Республика. Все права защищены.</p>
+                <p class="footer-motto" data-i18n="footerMotto">Построено на принципах идеологии Чучхе для процветания корейского народа.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS for map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
